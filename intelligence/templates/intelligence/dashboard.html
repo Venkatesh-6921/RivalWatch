@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>RivalWatch — Competitive Intelligence</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+:root{
+  --bg:#07080e;--surface:#0c0d14;--panel:#10111a;--border:#181a27;
+  --muted:#232538;--text:#d8dcf0;--sub:#4e5370;
+  --accent:#6175ff;--green:#1ed97a;--yellow:#f0b429;
+  --red:#e84c6a;--purple:#9b72f7;--orange:#f07840;--cyan:#22d4e8;
+  --r:10px;--rs:6px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',system-ui,sans-serif;font-size:13px;line-height:1.5;height:100vh;overflow:hidden}
+.mono{font-family:'JetBrains Mono',monospace}
+
+/* Layout */
+.layout{display:flex;height:100vh}
+
+/* Sidebar */
+.sidebar{width:220px;flex-shrink:0;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column}
+.logo{padding:22px 20px 18px;border-bottom:1px solid var(--border)}
+.logo h1{font-size:17px;font-weight:700;letter-spacing:-.4px;color:var(--text)}
+.logo span{font-size:10px;color:var(--sub);letter-spacing:.6px;text-transform:uppercase;margin-top:2px;display:block}
+nav{padding:10px 0;flex:1;overflow-y:auto}
+.nav-section{padding:6px 18px 4px;font-size:9px;color:var(--sub);text-transform:uppercase;letter-spacing:.8px;margin-top:6px}
+.nav-item{display:flex;align-items:center;justify-content:space-between;padding:8px 18px;cursor:pointer;color:var(--sub);font-size:12px;font-weight:500;border-left:2px solid transparent;transition:all .15s}
+.nav-item:hover{color:var(--text);background:rgba(97,117,255,.05)}
+.nav-item.active{color:var(--accent);border-left-color:var(--accent);background:rgba(97,117,255,.07)}
+.nav-left{display:flex;align-items:center;gap:8px}
+.nav-icon{font-size:13px;width:15px;text-align:center}
+.nav-badge{background:var(--red);color:#fff;font-size:9px;font-weight:700;padding:1px 5px;border-radius:10px;font-family:'JetBrains Mono',monospace}
+.nav-badge-blue{background:var(--accent)}
+.sidebar-foot{padding:14px 18px;border-top:1px solid var(--border);font-size:10px;color:var(--sub)}
+
+/* Main */
+.main{flex:1;overflow:hidden;display:flex;flex-direction:column}
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);padding:13px 24px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.topbar-title{font-size:14px;font-weight:600}
+.topbar-right{display:flex;gap:8px;align-items:center}
+.btn{padding:7px 14px;border-radius:var(--rs);font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;border:none;transition:all .15s}
+.btn-primary{background:var(--accent);color:#fff}.btn-primary:hover{background:#4f62e0}
+.btn-ghost{background:transparent;color:var(--sub);border:1px solid var(--border)}.btn-ghost:hover{color:var(--text);border-color:var(--muted)}
+.btn-danger{background:rgba(232,76,106,.12);color:var(--red);border:1px solid rgba(232,76,106,.2)}.btn-danger:hover{background:rgba(232,76,106,.2)}
+.btn-sm{padding:4px 10px;font-size:11px}
+.content{flex:1;overflow-y:auto;padding:20px 24px}
+
+/* KPIs */
+.kpi-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:11px;margin-bottom:18px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 15px}
+.kpi-label{font-size:9px;color:var(--sub);text-transform:uppercase;letter-spacing:.7px;margin-bottom:7px}
+.kpi-value{font-size:22px;font-weight:700;line-height:1;font-family:'JetBrains Mono',monospace}
+.kpi-sub{font-size:10px;color:var(--sub);margin-top:4px}
+.k-accent .kpi-value{color:var(--accent)}.k-green .kpi-value{color:var(--green)}
+.k-red .kpi-value{color:var(--red)}.k-yellow .kpi-value{color:var(--yellow)}
+.k-purple .kpi-value{color:var(--purple)}.k-cyan .kpi-value{color:var(--cyan)}
+.k-orange .kpi-value{color:var(--orange)}
+
+/* Two-col */
+.row2{display:grid;grid-template-columns:1fr 320px;gap:16px;margin-bottom:16px}
+
+/* Panel */
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.ph{padding:13px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.ph-title{font-size:13px;font-weight:600}
+.ph-sub{font-size:11px;color:var(--sub);margin-top:1px}
+
+/* Competitors grid */
+.comp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;padding:16px}
+.comp-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--r);padding:16px;cursor:pointer;transition:all .15s}
+.comp-card:hover{border-color:var(--muted);background:rgba(255,255,255,.02)}
+.comp-card-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.comp-name{font-size:14px;font-weight:600}
+.comp-url{font-size:10px;color:var(--sub);margin-top:2px;font-family:'JetBrains Mono',monospace}
+.comp-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.comp-stat{text-align:center;padding:6px;background:var(--bg);border-radius:var(--rs)}
+.comp-stat-val{font-size:16px;font-weight:700;font-family:'JetBrains Mono',monospace;color:var(--text)}
+.comp-stat-lbl{font-size:9px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+
+/* Alerts feed */
+.alerts-feed{padding:0}
+.alert-item{padding:12px 18px;border-bottom:1px solid var(--border);cursor:pointer;transition:background .15s}
+.alert-item:last-child{border-bottom:none}
+.alert-item:hover{background:rgba(255,255,255,.02)}
+.alert-header{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.alert-comp{font-size:12px;font-weight:600}
+.alert-time{font-size:10px;color:var(--sub);font-family:'JetBrains Mono',monospace;margin-left:auto}
+.alert-detail{font-size:11px;color:var(--sub);line-height:1.5}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:600;letter-spacing:.2px}
+.b-price-drop{background:rgba(232,76,106,.12);color:var(--red)}
+.b-price-rise{background:rgba(240,180,41,.12);color:var(--yellow)}
+.b-new-product{background:rgba(97,117,255,.12);color:var(--accent)}
+.b-out-of-stock{background:rgba(155,114,247,.12);color:var(--purple)}
+.b-none{background:rgba(78,83,112,.12);color:var(--sub)}
+.b-active{background:rgba(30,217,122,.1);color:var(--green)}
+.b-inactive{background:rgba(78,83,112,.1);color:var(--sub)}
+
+/* Products table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{padding:8px 14px;text-align:left;color:var(--sub);font-size:9px;font-weight:500;text-transform:uppercase;letter-spacing:.6px;border-bottom:1px solid var(--border);background:rgba(255,255,255,.01)}
+td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:rgba(255,255,255,.015)}
+.price-tag{font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:500}
+.delta-up{color:var(--red)}.delta-down{color:var(--green)}.delta-flat{color:var(--sub)}
+
+/* Price sparkline */
+.spark-wrap{display:flex;align-items:flex-end;gap:2px;height:20px}
+.spark-bar{width:4px;border-radius:1px;background:var(--muted);transition:background .2s}
+.spark-bar:last-child{background:var(--accent)}
+
+/* Detail panel */
+.detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:100;justify-content:flex-end}
+.detail-overlay.open{display:flex}
+.dp{background:var(--surface);border-left:1px solid var(--border);width:480px;height:100vh;overflow-y:auto;padding:24px;display:flex;flex-direction:column;gap:18px}
+.dp-header{display:flex;justify-content:space-between;align-items:flex-start}
+.dp-title{font-size:15px;font-weight:700}
+.dp-sub{font-size:11px;color:var(--sub);margin-top:3px}
+.close-btn{background:none;border:none;color:var(--sub);cursor:pointer;font-size:18px;line-height:1;padding:2px}
+.close-btn:hover{color:var(--text)}
+.ds h4{font-size:9px;text-transform:uppercase;letter-spacing:.7px;color:var(--sub);margin-bottom:10px}
+.dr{display:flex;justify-content:space-between;margin-bottom:7px;font-size:12px}
+.dr span:first-child{color:var(--sub)}
+.insight-list{display:flex;flex-direction:column;gap:6px}
+.insight-item{background:rgba(97,117,255,.06);border:1px solid rgba(97,117,255,.12);border-radius:var(--rs);padding:9px 11px;font-size:12px;line-height:1.5}
+.insight-num{font-size:10px;color:var(--accent);font-family:'JetBrains Mono',monospace;margin-bottom:3px;font-weight:500}
+.report-text{background:var(--panel);border:1px solid var(--border);border-radius:var(--rs);padding:12px;font-size:12px;line-height:1.7;color:var(--sub);max-height:200px;overflow-y:auto}
+.product-mini-list{display:flex;flex-direction:column;gap:5px;max-height:200px;overflow-y:auto}
+.product-mini-row{display:flex;justify-content:space-between;align-items:center;background:var(--panel);padding:7px 10px;border-radius:var(--rs);font-size:11px}
+.product-mini-name{color:var(--sub);flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:8px}
+.stock-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.stock-in{background:var(--green)}.stock-out{background:var(--red)}
+.price-history-chart{height:80px;display:flex;align-items:flex-end;gap:3px;padding:8px;background:var(--panel);border:1px solid var(--border);border-radius:var(--rs)}
+.ph-bar{flex:1;border-radius:2px;background:var(--muted);transition:all .3s;min-height:4px}
+.ph-bar:last-child{background:var(--accent)}
+.ph-bar:hover{background:var(--cyan)}
+
+/* Add competitor modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);backdrop-filter:blur(5px);z-index:100;align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:24px;width:480px;max-width:95vw;max-height:90vh;overflow-y:auto}
+.modal h2{font-size:15px;font-weight:700;margin-bottom:3px}
+.modal-sub{font-size:11px;color:var(--sub);margin-bottom:18px}
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px}
+.fg label{font-size:11px;color:var(--sub);font-weight:500}
+input,textarea,select{background:var(--bg);border:1px solid var(--border);border-radius:var(--rs);padding:8px 11px;color:var(--text);font-family:inherit;font-size:12px;outline:none;transition:border-color .15s;width:100%}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}
+textarea{resize:vertical;min-height:70px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+
+/* Toast */
+.toast{position:fixed;bottom:20px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);padding:10px 16px;font-size:12px;font-weight:500;box-shadow:0 8px 28px rgba(0,0,0,.5);z-index:200;opacity:0;transform:translateY(6px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+.toast.success{border-left:3px solid var(--green);color:var(--green)}
+.toast.error{border-left:3px solid var(--red);color:var(--red)}
+.toast.info{border-left:3px solid var(--accent);color:var(--accent)}
+
+/* Empty / loading */
+.empty{padding:40px;text-align:center;color:var(--sub)}
+.empty p:first-child{font-size:28px;margin-bottom:8px}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid var(--border);border-top-color:var(--accent);border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="layout">
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="logo">
+    <h1>RivalWatch</h1>
+    <span>Competitive Intelligence</span>
+  </div>
+  <nav>
+    <div class="nav-section">Monitor</div>
+    <div class="nav-item active" onclick="showView('overview',this)">
+      <div class="nav-left"><span class="nav-icon">⬡</span>Overview</div>
+    </div>
+    <div class="nav-item" onclick="showView('competitors',this)">
+      <div class="nav-left"><span class="nav-icon">🏢</span>Competitors</div>
+      <span class="nav-badge nav-badge-blue" id="nav-comp-count">—</span>
+    </div>
+    <div class="nav-item" onclick="showView('products',this)">
+      <div class="nav-left"><span class="nav-icon">📦</span>Products</div>
+    </div>
+    <div class="nav-section">Intelligence</div>
+    <div class="nav-item" onclick="showView('reports',this)">
+      <div class="nav-left"><span class="nav-icon">📊</span>Reports</div>
+    </div>
+    <div class="nav-item" onclick="showView('alerts',this)">
+      <div class="nav-left"><span class="nav-icon">🔔</span>Alerts</div>
+      <span class="nav-badge" id="nav-alert-count">—</span>
+    </div>
+    <div class="nav-section">Actions</div>
+    <div class="nav-item" onclick="openAddModal()">
+      <div class="nav-left"><span class="nav-icon">＋</span>Add Competitor</div>
+    </div>
+  </nav>
+  <div class="sidebar-foot">
+    <p>Powered by Gemini AI</p>
+    <p style="color:var(--accent);margin-top:3px">v1.0.0</p>
+  </div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="page-title">Intelligence Overview</div>
+    <div class="topbar-right">
+      <span style="font-size:11px;color:var(--sub);font-family:'JetBrains Mono',monospace" id="last-updated">—</span>
+      <button class="btn btn-ghost" onclick="loadAll()">⟳ Refresh</button>
+      <button class="btn btn-primary" onclick="openAddModal()">+ Add Competitor</button>
+    </div>
+  </div>
+
+  <div class="content" id="main-content">
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid" id="sect-kpi">
+      <div class="kpi k-accent"><div class="kpi-label">Competitors</div><div class="kpi-value" id="k-comps">—</div><div class="kpi-sub" id="k-active">— active</div></div>
+      <div class="kpi k-cyan"><div class="kpi-label">Products</div><div class="kpi-value" id="k-prods">—</div><div class="kpi-sub">Tracked total</div></div>
+      <div class="kpi k-purple"><div class="kpi-label">Reports</div><div class="kpi-value" id="k-reports">—</div><div class="kpi-sub">AI briefs</div></div>
+      <div class="kpi k-yellow"><div class="kpi-label">Total Alerts</div><div class="kpi-value" id="k-alerts">—</div><div class="kpi-sub">Actionable</div></div>
+      <div class="kpi k-red"><div class="kpi-label">Price Drops</div><div class="kpi-value" id="k-drops">—</div><div class="kpi-sub">Reports</div></div>
+      <div class="kpi k-green"><div class="kpi-label">New Products</div><div class="kpi-value" id="k-new">—</div><div class="kpi-sub">Detected</div></div>
+      <div class="kpi k-orange"><div class="kpi-label">Brand</div><div class="kpi-value" style="font-size:14px;color:var(--orange)">Creslia</div><div class="kpi-sub">Our brand</div></div>
+    </div>
+
+    <!-- Two-col: Recent Reports + Competitor Cards -->
+    <div class="row2" id="sect-row2">
+      <!-- Competitor cards -->
+      <div class="panel" id="sect-competitors">
+        <div class="ph">
+          <div><div class="ph-title">Competitor Watchlist</div><div class="ph-sub" id="comp-sub">Loading…</div></div>
+        </div>
+        <div class="comp-grid" id="comp-grid">
+          <div class="empty"><p>⟳</p><p>Loading…</p></div>
+        </div>
+      </div>
+
+      <!-- Recent alerts -->
+      <div class="panel" id="sect-alerts">
+        <div class="ph">
+          <div><div class="ph-title">Recent Alerts</div><div class="ph-sub">Latest intelligence</div></div>
+        </div>
+        <div class="alerts-feed" id="alerts-feed">
+          <div class="empty" style="padding:20px"><p>⟳</p><p>Loading…</p></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Products table (full width) -->
+    <div class="panel" id="sect-products">
+      <div class="ph">
+        <div><div class="ph-title">All Tracked Products</div><div class="ph-sub" id="prod-sub">Loading…</div></div>
+        <div style="display:flex;gap:8px">
+          <select id="prod-filter-comp" onchange="filterProducts()" style="width:160px">
+            <option value="">All Competitors</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr>
+            <th>Product</th><th>Competitor</th><th>Current Price</th>
+            <th>Prev Price</th><th>Δ Change</th><th>Stock</th><th></th>
+          </tr></thead>
+          <tbody id="products-tbody">
+            <tr><td colspan="7"><div class="empty"><p>⟳</p><p>Loading…</p></div></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- Competitor / Report Detail Panel -->
+<div class="detail-overlay" id="detail-panel" onclick="handleOverlay(event,'detail-panel')">
+  <div class="dp">
+    <div class="dp-header">
+      <div><div class="dp-title" id="dp-title">—</div><div class="dp-sub" id="dp-sub-text">—</div></div>
+      <button class="close-btn" onclick="closeDetail()">✕</button>
+    </div>
+
+    <div class="ds" id="dp-alert-section">
+      <h4>Alert</h4>
+      <div id="dp-alert-badge"></div>
+      <div id="dp-alert-detail" style="font-size:12px;color:var(--sub);margin-top:6px"></div>
+    </div>
+
+    <div class="ds" id="dp-insights-section">
+      <h4>Key Insights</h4>
+      <div class="insight-list" id="dp-insights"></div>
+    </div>
+
+    <div class="ds" id="dp-report-section">
+      <h4>Intelligence Brief</h4>
+      <div class="report-text" id="dp-report-text">—</div>
+    </div>
+
+    <div class="ds" id="dp-products-section">
+      <h4>Products <span style="color:var(--sub);font-weight:400" id="dp-prod-count"></span></h4>
+      <div class="product-mini-list" id="dp-products-list"></div>
+    </div>
+
+    <div class="ds" id="dp-report-meta">
+      <h4>Report Metadata</h4>
+      <div class="dr"><span>Tracked</span><span id="dp-tracked" class="mono">—</span></div>
+      <div class="dr"><span>Price Changes</span><span id="dp-pchanges" class="mono">—</span></div>
+      <div class="dr"><span>New Products</span><span id="dp-nprods" class="mono">—</span></div>
+      <div class="dr"><span>Generated</span><span id="dp-gen-at" style="color:var(--sub)">—</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Add Competitor Modal -->
+<div class="modal-overlay" id="add-modal" onclick="handleOverlay(event,'add-modal')">
+  <div class="modal">
+    <h2>Add Competitor</h2>
+    <p class="modal-sub">Add a brand to monitor. Run <code style="background:var(--panel);padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace">python manage.py run_watch</code> to scrape.</p>
+    <div class="fg"><label>Brand Name *</label><input id="f-name" placeholder="Spigen India"/></div>
+    <div class="fg"><label>Website URL *</label><input id="f-url" placeholder="https://www.spigen.com/in"/></div>
+    <div class="fg"><label>Products/Collection URL</label><input id="f-purl" placeholder="https://www.spigen.com/in/collections/iphone-cases"/></div>
+    <div class="fg"><label>Category</label>
+      <select id="f-cat">
+        <option value="MIXED">Mixed / General</option>
+        <option value="PHONE_CASES">Phone Cases</option>
+        <option value="WATCH_BANDS">Watch Bands</option>
+        <option value="SCREEN_PROTECT">Screen Protectors</option>
+        <option value="AIRPODS">AirPods Accessories</option>
+      </select>
+    </div>
+    <div class="fg"><label>Notes</label><textarea id="f-notes" rows="2" placeholder="Internal notes about this competitor…"></textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal('add-modal')">Cancel</button>
+      <button class="btn btn-primary" id="add-btn" onclick="createCompetitor()">Add Competitor</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────────────────
+let allCompetitors=[], allProducts=[], allReports=[];
+
+document.addEventListener('DOMContentLoaded', loadAll);
+
+async function loadAll(){
+  document.getElementById('last-updated').textContent='Refreshing…';
+  await Promise.all([loadStats(), loadCompetitors(), loadReports()]);
+  buildProductsFromCompetitors();
+  const now=new Date();
+  document.getElementById('last-updated').textContent=
+    'Updated '+now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────────────
+async function loadStats(){
+  try{
+    const d=await fetchJSON('/api/stats/');
+    document.getElementById('k-comps').textContent=d.total_competitors;
+    document.getElementById('k-active').textContent=d.active_competitors+' active';
+    document.getElementById('k-prods').textContent=d.total_products;
+    document.getElementById('k-reports').textContent=d.total_reports;
+    document.getElementById('k-alerts').textContent=d.total_alerts;
+    document.getElementById('k-drops').textContent=d.price_drops;
+    document.getElementById('k-new').textContent=d.new_products_alerts;
+    document.getElementById('nav-alert-count').textContent=d.total_alerts||'0';
+    renderAlertsFeed(d.recent_reports||[]);
+  }catch(e){console.error('Stats',e);}
+}
+
+// ── Competitors ───────────────────────────────────────────────────────────────
+async function loadCompetitors(){
+  try{
+    const d=await fetchJSON('/api/competitors/');
+    allCompetitors=d.competitors||[];
+    document.getElementById('nav-comp-count').textContent=allCompetitors.length;
+    document.getElementById('comp-sub').textContent=
+      allCompetitors.length+' competitor'+(allCompetitors.length!==1?'s':'')+' tracked';
+    renderCompetitorGrid(allCompetitors);
+    populateCompFilter(allCompetitors);
+  }catch(e){console.error('Competitors',e);}
+}
+
+function renderCompetitorGrid(comps){
+  const el=document.getElementById('comp-grid');
+  if(!comps.length){
+    el.innerHTML='<div class="empty"><p>🏢</p><p>No competitors yet.<br>Add one to start watching.</p></div>';
+    return;
+  }
+  el.innerHTML=comps.map(c=>{
+    const lr=c.latest_report;
+    const alertBadge=lr?alertTypeBadge(lr.alert_type):'<span class="badge b-none">No report</span>';
+    return`<div class="comp-card" onclick="openCompetitorDetail(${c.id})">
+      <div class="comp-card-header">
+        <div>
+          <div class="comp-name">${c.name}</div>
+          <div class="comp-url">${c.website_url.replace('https://','').replace('http://','').split('/')[0]}</div>
+        </div>
+        ${alertBadge}
+      </div>
+      <div style="display:flex;gap:6px;margin-bottom:8px">
+        <span class="badge ${c.is_active?'b-active':'b-inactive'}">${c.is_active?'Active':'Inactive'}</span>
+        <span class="badge b-none">${c.category_display}</span>
+      </div>
+      <div class="comp-stats">
+        <div class="comp-stat"><div class="comp-stat-val">${c.product_count}</div><div class="comp-stat-lbl">Products</div></div>
+        <div class="comp-stat"><div class="comp-stat-val">${c.report_count}</div><div class="comp-stat-lbl">Reports</div></div>
+        <div class="comp-stat"><div class="comp-stat-val">${lr?lr.price_changes:0}</div><div class="comp-stat-lbl">Δ Prices</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ── Products ──────────────────────────────────────────────────────────────────
+async function buildProductsFromCompetitors(){
+  // Load products for all competitors in parallel
+  const allProds=[];
+  await Promise.all(allCompetitors.map(async c=>{
+    try{
+      const d=await fetchJSON(`/api/competitors/${c.id}/products/`);
+      (d.products||[]).forEach(p=>{p._competitor=c.name;allProds.push(p);});
+    }catch(e){}
+  }));
+  allProducts=allProds;
+  renderProductsTable(allProducts);
+  document.getElementById('prod-sub').textContent=
+    allProducts.length+' product'+(allProducts.length!==1?'s':'');
+}
+
+function populateCompFilter(comps){
+  const sel=document.getElementById('prod-filter-comp');
+  sel.innerHTML='<option value="">All Competitors</option>'+
+    comps.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+async function filterProducts(){
+  const compId=document.getElementById('prod-filter-comp').value;
+  if(!compId){renderProductsTable(allProducts);return;}
+  try{
+    const d=await fetchJSON(`/api/competitors/${compId}/products/`);
+    renderProductsTable((d.products||[]).map(p=>{p._competitor=d.competitor;return p;}));
+  }catch(e){}
+}
+
+function renderProductsTable(products){
+  const tb=document.getElementById('products-tbody');
+  if(!products.length){
+    tb.innerHTML='<tr><td colspan="7"><div class="empty"><p>📦</p><p>No products found</p></div></td></tr>';
+    return;
+  }
+  tb.innerHTML=products.slice(0,50).map(p=>{
+    const dir=p.price_direction||'flat';
+    const delta=p.price_delta||0;
+    const deltaStr=delta===0?'—':
+      `<span class="${dir==='up'?'delta-up':'delta-down'}">${dir==='up'?'▲':'▼'} ${Math.abs(delta).toFixed(1)}%</span>`;
+    return`<tr>
+      <td style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${p.name}</td>
+      <td style="color:var(--sub)">${p._competitor||'—'}</td>
+      <td class="price-tag">₹${Number(p.current_price).toLocaleString('en-IN')}</td>
+      <td class="price-tag" style="color:var(--sub)">${p.previous_price?'₹'+Number(p.previous_price).toLocaleString('en-IN'):'—'}</td>
+      <td>${deltaStr}</td>
+      <td><span class="badge ${p.is_in_stock?'b-active':'b-none'}">${p.is_in_stock?'In Stock':'Out'}</span></td>
+      <td><button class="btn btn-ghost btn-sm" onclick="openPriceHistory(${p.id},'${escHtml(p.name)}')">History</button></td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Reports / Alerts feed ─────────────────────────────────────────────────────
+async function loadReports(){
+  try{
+    const d=await fetchJSON('/api/reports/');
+    allReports=d.reports||[];
+  }catch(e){}
+}
+
+function renderAlertsFeed(reports){
+  const el=document.getElementById('alerts-feed');
+  const withAlerts=reports.filter(r=>r.alert_type&&r.alert_type!=='NONE');
+  if(!withAlerts.length){
+    el.innerHTML='<div class="empty" style="padding:20px"><p>🔔</p><p>No alerts</p></div>';
+    return;
+  }
+  el.innerHTML=withAlerts.map(r=>`
+    <div class="alert-item" onclick="openReportDetail(${r.id})">
+      <div class="alert-header">
+        <div class="alert-comp">${r.competitor__name||r.competitor_name||'—'}</div>
+        ${alertTypeBadge(r.alert_type)}
+        <div class="alert-time">${fmtDate(r.generated_at)}</div>
+      </div>
+      <div class="alert-detail">${escHtml((r.alert_detail||'').slice(0,90))}${(r.alert_detail||'').length>90?'…':''}</div>
+    </div>`).join('');
+}
+
+// ── Competitor Detail ─────────────────────────────────────────────────────────
+async function openCompetitorDetail(id){
+  const comp=allCompetitors.find(c=>c.id===id);
+  if(!comp)return;
+
+  document.getElementById('dp-title').textContent=comp.name;
+  document.getElementById('dp-sub-text').textContent=
+    comp.category_display+' · '+comp.website_url.replace(/https?:\/\//,'');
+
+  // Hide report sections, show product section
+  document.getElementById('dp-alert-section').style.display='none';
+  document.getElementById('dp-insights-section').style.display='none';
+  document.getElementById('dp-report-section').style.display='none';
+  document.getElementById('dp-report-meta').style.display='none';
+  document.getElementById('dp-products-section').style.display='block';
+
+  document.getElementById('dp-products-list').innerHTML=
+    '<div style="color:var(--sub);font-size:11px;padding:4px">Loading products…</div>';
+  document.getElementById('detail-panel').classList.add('open');
+
+  try{
+    const d=await fetchJSON(`/api/competitors/${id}/products/`);
+    const prods=d.products||[];
+    document.getElementById('dp-prod-count').textContent=`(${prods.length})`;
+    document.getElementById('dp-products-list').innerHTML=prods.length?
+      prods.map(p=>`
+        <div class="product-mini-row">
+          <div class="product-mini-name">${escHtml(p.name)}</div>
+          <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+            <span class="price-tag" style="font-size:11px">₹${Number(p.current_price).toLocaleString('en-IN')}</span>
+            <span class="stock-dot ${p.is_in_stock?'stock-in':'stock-out'}"></span>
+          </div>
+        </div>`).join(''):
+      '<div style="color:var(--sub);font-size:11px;padding:4px">No products scraped yet.</div>';
+  }catch(e){
+    document.getElementById('dp-products-list').innerHTML='<div style="color:var(--red);font-size:11px">Failed to load products.</div>';
+  }
+}
+
+// ── Report Detail ─────────────────────────────────────────────────────────────
+async function openReportDetail(id){
+  const report=allReports.find(r=>r.id===id);
+  if(!report)return;
+
+  document.getElementById('dp-title').textContent=
+    (report.competitor_name||'—')+' — Intelligence Brief';
+  document.getElementById('dp-sub-text').textContent=fmtDate(report.generated_at);
+
+  // Show report sections, hide product section
+  document.getElementById('dp-alert-section').style.display='block';
+  document.getElementById('dp-insights-section').style.display='block';
+  document.getElementById('dp-report-section').style.display='block';
+  document.getElementById('dp-report-meta').style.display='block';
+  document.getElementById('dp-products-section').style.display='none';
+
+  document.getElementById('dp-alert-badge').innerHTML=alertTypeBadge(report.alert_type);
+  document.getElementById('dp-alert-detail').textContent=report.alert_detail||'No specific alert detail.';
+
+  const insights=report.key_insights||[];
+  document.getElementById('dp-insights').innerHTML=insights.length?
+    insights.map((ins,i)=>`<div class="insight-item"><div class="insight-num">INSIGHT ${i+1}</div>${escHtml(ins)}</div>`).join(''):
+    '<div style="color:var(--sub);font-size:11px">No key insights extracted.</div>';
+
+  document.getElementById('dp-report-text').textContent=report.report_text||'No report text.';
+  document.getElementById('dp-tracked').textContent=report.products_tracked;
+  document.getElementById('dp-pchanges').textContent=report.price_changes;
+  document.getElementById('dp-nprods').textContent=report.new_products;
+  document.getElementById('dp-gen-at').textContent=fmtDate(report.generated_at);
+
+  document.getElementById('detail-panel').classList.add('open');
+}
+
+// ── Price History ─────────────────────────────────────────────────────────────
+async function openPriceHistory(productId, productName){
+  document.getElementById('dp-title').textContent=productName;
+  document.getElementById('dp-sub-text').textContent='Price History';
+  document.getElementById('dp-alert-section').style.display='none';
+  document.getElementById('dp-insights-section').style.display='none';
+  document.getElementById('dp-report-section').style.display='none';
+  document.getElementById('dp-report-meta').style.display='none';
+  document.getElementById('dp-products-section').style.display='block';
+  document.getElementById('dp-prod-count').textContent='';
+  document.getElementById('dp-products-list').innerHTML=
+    '<div style="color:var(--sub);font-size:11px;padding:4px">Loading price history…</div>';
+  document.getElementById('detail-panel').classList.add('open');
+
+  try{
+    const d=await fetchJSON(`/api/snapshots/${productId}/`);
+    const history=d.history||[];
+    if(!history.length){
+      document.getElementById('dp-products-list').innerHTML=
+        '<div style="color:var(--sub);font-size:11px;padding:4px">No price history yet.</div>';
+      return;
+    }
+    const prices=history.map(h=>h.price);
+    const maxP=Math.max(...prices);
+    const minP=Math.min(...prices);
+    const range=maxP-minP||1;
+
+    // Draw bar chart
+    const chartHtml=`<div style="font-size:10px;color:var(--sub);margin-bottom:6px">${d.competitor} — ₹${minP.toLocaleString('en-IN')} to ₹${maxP.toLocaleString('en-IN')}</div>
+      <div class="price-history-chart">
+        ${prices.map((p,i)=>{
+          const h=Math.max(12,Math.round(((p-minP)/range)*60)+8);
+          const isLast=i===prices.length-1;
+          const col=isLast?'var(--accent)':p===minP?'var(--green)':p===maxP?'var(--red)':'var(--muted)';
+          return`<div class="ph-bar" style="height:${h}px;background:${col}" title="₹${p} — ${new Date(history[i].scraped_at).toLocaleDateString('en-IN')}"></div>`;
+        }).join('')}
+      </div>`;
+
+    const rowsHtml=history.slice(-8).reverse().map(h=>`
+      <div class="product-mini-row">
+        <div class="product-mini-name">${new Date(h.scraped_at).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})}</div>
+        <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
+          <span class="price-tag" style="font-size:11px">₹${Number(h.price).toLocaleString('en-IN')}</span>
+          <span class="stock-dot ${h.is_in_stock?'stock-in':'stock-out'}"></span>
+        </div>
+      </div>`).join('');
+
+    document.getElementById('dp-products-list').innerHTML=chartHtml+rowsHtml;
+  }catch(e){
+    document.getElementById('dp-products-list').innerHTML=
+      '<div style="color:var(--red);font-size:11px">Failed to load price history.</div>';
+  }
+}
+
+// ── Add Competitor ────────────────────────────────────────────────────────────
+function openAddModal(){document.getElementById('add-modal').classList.add('open');}
+
+async function createCompetitor(){
+  const payload={
+    name:document.getElementById('f-name').value.trim(),
+    website_url:document.getElementById('f-url').value.trim(),
+    products_url:document.getElementById('f-purl').value.trim(),
+    category:document.getElementById('f-cat').value,
+    notes:document.getElementById('f-notes').value.trim(),
+  };
+  if(!payload.name||!payload.website_url){
+    showToast('Name and Website URL are required.','error');return;
+  }
+  const btn=document.getElementById('add-btn');
+  btn.disabled=true;btn.innerHTML='<span class="spinner"></span> Adding…';
+  try{
+    const r=await fetch('/api/competitors/',{
+      method:'POST',headers:{'Content-Type':'application/json','X-CSRFToken':csrf()},
+      body:JSON.stringify(payload),
+    });
+    const d=await r.json();
+    if(!r.ok){showToast(d.error||'Failed to add.','error');return;}
+    showToast(`✓ ${d.name} added. Run run_watch to scrape.`,'success');
+    closeModal('add-modal');
+    ['f-name','f-url','f-purl','f-notes'].forEach(id=>{document.getElementById(id).value='';});
+    loadAll();
+  }finally{btn.disabled=false;btn.textContent='Add Competitor';}
+}
+
+// ── View switching ────────────────────────────────────────────────────────────
+function showView(view, navEl){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(navEl)navEl.classList.add('active');
+  const titles={overview:'Intelligence Overview',competitors:'Competitors',products:'All Products',reports:'Intelligence Reports',alerts:'Alerts'};
+  document.getElementById('page-title').textContent=titles[view]||view;
+  
+  const kpi = document.getElementById('sect-kpi');
+  const row2 = document.getElementById('sect-row2');
+  const comps = document.getElementById('sect-competitors');
+  const alerts = document.getElementById('sect-alerts');
+  const prods = document.getElementById('sect-products');
+
+  kpi.style.display = 'grid';
+  row2.style.display = 'grid';
+  comps.style.display = 'block';
+  alerts.style.display = 'block';
+  prods.style.display = 'block';
+
+  if (view === 'competitors') {
+    kpi.style.display = 'none';
+    row2.style.display = 'block';
+    alerts.style.display = 'none';
+    prods.style.display = 'none';
+  } else if (view === 'products') {
+    kpi.style.display = 'none';
+    row2.style.display = 'none';
+  } else if (view === 'reports' || view === 'alerts') {
+    kpi.style.display = 'none';
+    row2.style.display = 'block';
+    comps.style.display = 'none';
+    prods.style.display = 'none';
+  }
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function closeDetail(){document.getElementById('detail-panel').classList.remove('open');}
+function closeModal(id){document.getElementById(id).classList.remove('open');}
+function handleOverlay(e,id){if(e.target.id===id){closeModal(id);if(id==='detail-panel')closeDetail();}}
+
+async function fetchJSON(url){
+  const r=await fetch(url);
+  if(!r.ok)throw new Error(`HTTP ${r.status} for ${url}`);
+  return r.json();
+}
+
+function csrf(){
+  return document.cookie.split(';').map(c=>c.trim()).find(c=>c.startsWith('csrftoken='))?.split('=')[1]||'';
+}
+
+function showToast(msg,type='success'){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.className=`toast ${type} show`;
+  setTimeout(()=>{t.className='toast';},3500);
+}
+
+function alertTypeBadge(type){
+  const m={
+    PRICE_DROP:['b-price-drop','▼ Price Drop'],
+    PRICE_RISE:['b-price-rise','▲ Price Rise'],
+    NEW_PRODUCT:['b-new-product','✦ New Product'],
+    OUT_OF_STOCK:['b-out-of-stock','⚠ Out of Stock'],
+    NONE:['b-none','No Alert'],
+  };
+  const[cls,lbl]=m[type]||['b-none',type];
+  return`<span class="badge ${cls}">${lbl}</span>`;
+}
+
+function fmtDate(iso){
+  if(!iso)return'—';
+  return new Date(iso).toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+}
+
+function escHtml(str){
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
